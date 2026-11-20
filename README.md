@@ -114,7 +114,9 @@ cp .env.example .env.local
 
 ### 1. إنشاء المشروع وقاعدة البيانات
 1. أنشئ مشروعاً من [لوحة Supabase](https://supabase.com/dashboard).
-2. من **SQL Editor** شغّل ملفات `supabase/migrations/` **بالترتيب**:
+2. **الطريقة الأسهل:** افتح **SQL Editor → New query**، والصق محتوى الملف `supabase/setup-all-in-one.sql` كاملاً، ثم اضغط **Run**. هذا الملف يحتوي كل الملفات التالية بالترتيب، ويُشغَّل مرة واحدة فقط على مشروع جديد.
+
+   أو شغّل ملفات `supabase/migrations/` واحداً واحداً **بالترتيب**:
 
    | الملف | المحتوى |
    |---|---|
@@ -283,6 +285,7 @@ npm start
 | `npm start` | تشغيل نسخة الإنتاج (بعد البناء) |
 | `npm run lint` | فحص الأنواع (TypeScript) |
 | `npm test` | اختبارات الوحدة (Vitest) |
+| `bash scripts/bundle-sql.sh` | إعادة توليد `supabase/setup-all-in-one.sql` بعد إضافة migration جديد |
 | `npm run test:e2e` | الاختبار الشامل لنظام الاشتراك |
 | `npm run test:e2e:admin` | الاختبار الشامل للوحة التحكم |
 | `npm run test:e2e:reviews` | الاختبار الشامل للتقييمات والشركاء |
