@@ -1,32 +1,36 @@
 import type { MatchWithRelations } from "@/types/database";
-import { formatKickoffTime } from "@/lib/utils/date";
 
-/** حالة المباراة: الدقيقة الحية / بين الشوطين / انتهت / موعد الانطلاق */
+/** حالة المباراة المختصرة في الصفوف: الدقيقة الحية / HT / FT / مؤجلة */
 export function MatchStatusBadge({ match }: { match: MatchWithRelations }) {
   switch (match.status) {
     case "live":
       return (
-        <span className="flex items-center gap-1 text-xs font-bold text-live">
-          <span className="relative flex size-1.5">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-75" />
-            <span className="relative inline-flex size-1.5 rounded-full bg-live" />
-          </span>
-          {match.minute ?? 0}&apos;
+        <span className="flex items-center gap-1.5 text-xs font-bold text-live-text" dir="ltr">
+          <span className="live-dot" aria-hidden />
+          <span className="num text-sm">{match.minute ?? 0}&apos;</span>
         </span>
       );
     case "halftime":
-      return <span className="text-xs font-bold text-live">استراحة</span>;
-    case "finished":
-      return <span className="text-xs text-muted">انتهت</span>;
-    case "postponed":
-      return <span className="text-xs text-gold">مؤجلة</span>;
-    case "cancelled":
-      return <span className="text-xs text-muted line-through">ملغاة</span>;
-    default:
       return (
-        <span className="text-xs text-muted" dir="ltr">
-          {formatKickoffTime(match.kickoff_at)}
+        <span className="flex items-center gap-1.5 text-live-text" title="بين الشوطين" dir="ltr">
+          <span className="live-dot" aria-hidden />
+          <span className="num text-sm font-bold">HT</span>
         </span>
       );
+    case "penalties":
+      return (
+        <span className="flex items-center gap-1.5 text-live-text" title="ركلات الترجيح" dir="ltr">
+          <span className="live-dot" aria-hidden />
+          <span className="num text-sm font-bold">PEN</span>
+        </span>
+      );
+    case "finished":
+      return <span className="num text-sm font-bold text-muted">FT</span>;
+    case "postponed":
+      return <span className="text-[11px] font-semibold text-body">مؤجلة</span>;
+    case "cancelled":
+      return <span className="text-[11px] text-muted line-through">ملغاة</span>;
+    default:
+      return null;
   }
 }

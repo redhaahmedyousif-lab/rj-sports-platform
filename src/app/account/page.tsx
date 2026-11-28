@@ -39,12 +39,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <h1 className="text-2xl font-extrabold">حسابي</h1>
 
       {error === "portal" && (
-        <p role="alert" className="rounded-lg bg-live/10 px-4 py-3 text-sm text-live ring-1 ring-live/30">
+        <p role="alert" className="rounded-btn bg-live/10 px-4 py-3 text-sm text-live ring-1 ring-live/30">
           تعذّر فتح صفحة إدارة الاشتراك. حاول مرة أخرى بعد قليل.
         </p>
       )}
 
-      <section className="rounded-2xl border border-border bg-surface p-5">
+      <section className="rounded-card border border-border bg-surface p-5">
         <h2 className="mb-3 text-sm font-bold text-muted">البيانات</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
           <dt className="text-muted">البريد</dt>
@@ -58,7 +58,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </dl>
       </section>
 
-      <section className={`rounded-2xl border p-5 ${isPremium ? "border-gold/40 bg-gold/5" : "border-border bg-surface"}`}>
+      <section className={`rounded-card border p-5 ${isPremium ? "border-gold/40 bg-gold/5" : "border-border bg-surface"}`}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 font-extrabold">
             <CrownIcon className={isPremium ? "text-gold" : "text-muted"} />
@@ -76,14 +76,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
         {sub ? (
           <form action={openBillingPortal}>
-            <button type="submit" className="rounded-lg bg-surface-2 px-4 py-2.5 text-sm font-bold ring-1 ring-border transition hover:bg-border">
+            <button type="submit" className="rounded-btn bg-surface-2 px-4 py-2.5 text-sm font-bold ring-1 ring-border transition hover:bg-border">
               إدارة الاشتراك والفواتير
             </button>
             <p className="mt-2 text-xs text-muted">الإلغاء، تغيير وسيلة الدفع، وتحميل الفواتير عبر Paddle.</p>
           </form>
         ) : (
           !isPremium && (
-            <Link href="/subscribe" className="inline-block rounded-lg bg-gold px-5 py-2.5 text-sm font-extrabold text-black">
+            <Link href="/subscribe" className="inline-block rounded-btn bg-gold px-5 py-2.5 text-sm font-extrabold text-gold-fg">
               اشترك بـ 1.99$ شهرياً
             </Link>
           )
@@ -94,7 +94,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <Link
           href={`/${adminSlug}`}
           rel="noreferrer"
-          className="flex items-center justify-between rounded-2xl border border-brand/40 bg-brand/5 p-5 font-bold hover:bg-brand/10"
+          className="flex items-center justify-between rounded-card border border-brand/40 bg-brand/5 p-5 font-bold hover:bg-brand/10"
         >
           🛠️ لوحة التحكم
           <span className="text-sm text-muted">←</span>

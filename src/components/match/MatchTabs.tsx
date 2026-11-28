@@ -33,7 +33,7 @@ export function MatchTabs({ tabs, initial }: { tabs: TabItem[]; initial?: string
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+    <div className="overflow-hidden rounded-card border border-border bg-surface">
       <div role="tablist" className="flex border-b border-border">
         {tabs.map((tab, i) => {
           const selected = tab.id === active;

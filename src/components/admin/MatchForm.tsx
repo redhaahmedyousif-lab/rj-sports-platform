@@ -17,6 +17,9 @@ export interface MatchFormValues {
   round?: string | null;
   stream_url?: string | null;
   is_featured?: boolean;
+  summary?: string | null;
+  highlights_url?: string | null;
+  replay_url?: string | null;
 }
 
 /** نموذج إضافة/تعديل مباراة — التحقق النهائي يتم في الخادم (parseMatchForm) */
@@ -93,7 +96,7 @@ export function MatchForm({
         </Field>
       </div>
 
-      <Field label="رابط البث HLS (m3u8)" error={err("stream_url")} htmlFor="stream_url" hint="اتركه فارغاً إذا لا يوجد بث. يجب أن يبدأ بـ https://">
+      <Field label="رابط بث احتياطي (اختياري)" error={err("stream_url")} htmlFor="stream_url" hint="يُستخدم فقط إذا لم تُضف سيرفرات للمباراة. الأفضل: قسم «سيرفرات البث» (جودة، لغة تعليق، حالة).">
         <input
           id="stream_url"
           name="stream_url"
@@ -105,13 +108,28 @@ export function MatchForm({
         />
       </Field>
 
+      <div className="space-y-4 rounded-btn bg-bg/50 p-4 ring-1 ring-border">
+        <p className="text-xs font-bold text-muted">بطاقة المنتهية (تظهر بعد الصافرة)</p>
+        <Field label="سطر الملخص" htmlFor="summary" hint="جملة قصيرة (≤ 10 كلمات): مثال «هدف الحسم في الدقيقة 88.»">
+          <input id="summary" name="summary" defaultValue={values.summary ?? ""} maxLength={160} className={input()} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="رابط الملخص" htmlFor="highlights_url" error={err("highlights_url")}>
+            <input id="highlights_url" name="highlights_url" type="url" dir="ltr" defaultValue={values.highlights_url ?? ""} placeholder="https://…" className={input(err("highlights_url"))} />
+          </Field>
+          <Field label="رابط الإعادة الكاملة" htmlFor="replay_url" error={err("replay_url")}>
+            <input id="replay_url" name="replay_url" type="url" dir="ltr" defaultValue={values.replay_url ?? ""} placeholder="https://…" className={input(err("replay_url"))} />
+          </Field>
+        </div>
+      </div>
+
       <label className="flex items-center gap-3 text-sm">
         <input type="checkbox" name="is_featured" defaultChecked={values.is_featured} className="size-4 accent-brand" />
         مباراة مميزة (تظهر كبطاقة كبيرة في الرئيسية)
       </label>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
-        <button type="submit" disabled={pending} className="rounded-lg bg-brand px-6 py-2.5 font-bold text-brand-fg disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded-btn bg-brand px-6 py-2.5 font-bold text-brand-fg disabled:opacity-60">
           {pending ? "جارٍ الحفظ…" : values.id ? "حفظ التعديلات" : "إنشاء المباراة"}
         </button>
         {state.message && (
@@ -141,7 +159,7 @@ function TeamSelect({ id, teams, value, invalid }: { id: string; teams: Team[]; 
 }
 
 export function input(error?: string) {
-  return `w-full rounded-lg border bg-bg px-3 py-2.5 text-sm outline-none transition focus:border-brand ${
+  return `w-full rounded-btn border bg-bg px-3 py-2.5 text-sm outline-none transition focus:border-brand ${
     error ? "border-live" : "border-border"
   }`;
 }

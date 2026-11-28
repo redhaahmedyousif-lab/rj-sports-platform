@@ -36,7 +36,7 @@ export default async function AdminReviewsPage() {
       </div>
 
       {!store && (
-        <p className="rounded-xl border border-gold/30 bg-gold/10 p-4 text-sm text-gold">
+        <p className="rounded-card border border-gold/30 bg-gold/10 p-4 text-sm text-gold">
           التقييمات معطّلة: أضف SUPABASE_SERVICE_ROLE_KEY في متغيرات البيئة.
         </p>
       )}
@@ -46,7 +46,7 @@ export default async function AdminReviewsPage() {
           <li
             key={r.id}
             data-admin-review={r.id}
-            className={`flex flex-col gap-3 rounded-xl border bg-surface p-4 sm:flex-row sm:items-start ${r.is_hidden ? "border-dashed border-border opacity-60" : "border-border"}`}
+            className={`flex flex-col gap-3 rounded-card border bg-surface p-4 sm:flex-row sm:items-start ${r.is_hidden ? "border-dashed border-border opacity-60" : "border-border"}`}
           >
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -64,11 +64,11 @@ export default async function AdminReviewsPage() {
               <button
                 name="op"
                 value={r.is_hidden ? "show" : "hide"}
-                className="rounded-lg bg-surface-2 px-3 py-1.5 text-xs font-bold ring-1 ring-border hover:bg-border"
+                className="rounded-btn bg-surface-2 px-3 py-1.5 text-xs font-bold ring-1 ring-border hover:bg-border"
               >
                 {r.is_hidden ? "إظهار" : "إخفاء"}
               </button>
-              <button name="op" value="delete" className="rounded-lg px-3 py-1.5 text-xs font-bold text-live ring-1 ring-live/40 hover:bg-live/10">
+              <button name="op" value="delete" className="rounded-btn px-3 py-1.5 text-xs font-bold text-live ring-1 ring-live/40 hover:bg-live/10">
                 حذف
               </button>
             </form>

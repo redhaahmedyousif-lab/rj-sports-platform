@@ -26,7 +26,7 @@ export function ReviewCard({ review, highlight }: { review: ReviewDTO; highlight
   return (
     <article
       data-review-id={review.id}
-      className={`flex flex-col gap-3 rounded-xl border bg-surface p-4 transition ${
+      className={`flex flex-col gap-3 rounded-card border bg-surface p-4 transition ${
         highlight ? "border-brand/60 ring-2 ring-brand/20" : "border-border"
       }`}
     >
@@ -114,7 +114,7 @@ function ReactionBar({
             }`}
           >
             <span aria-hidden>{emoji}</span>
-            <span className={`text-xs font-bold tabular-nums ${count ? (active ? "text-brand" : "text-fg") : "text-muted/60"}`}>{count}</span>
+            <span className={`text-xs font-bold num ${count ? (active ? "text-brand" : "text-fg") : "text-muted/60"}`}>{count}</span>
           </button>
         );
       })}

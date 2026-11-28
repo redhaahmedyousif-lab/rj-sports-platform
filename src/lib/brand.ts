@@ -1,9 +1,10 @@
 /** الاسم التجاري للمنصة — مصدر واحد لكل الواجهات والـ metadata */
 export const SITE_NAME = "GoalMood plus";
-export const SITE_TAGLINE = "نتائج ومباريات مباشرة";
-export const SITE_DESCRIPTION = "نتائج المباريات المباشرة، جدول المباريات اليومي، الإحصائيات والبث المباشر.";
+/** الشعار العام للعلامة (دليل الهوية — 08) */
+export const SITE_TAGLINE = "لكل هدفٍ مزاج.";
+export const SITE_DESCRIPTION = "شغّل.. وسجّل. مباريات دوري نجوم العراق والبطولات العربية مباشرة: النتائج، البث، الإحصائيات والأخبار.";
 /** اسم باقة الاشتراك */
-export const PREMIUM_NAME = "Premium";
+export const PREMIUM_NAME = "plus";
 
 /**
  * OpenGraph لصفحة محددة. Next.js يستبدل openGraph الخاص بالجذر بالكامل (دمج سطحي)،

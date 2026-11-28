@@ -25,10 +25,22 @@ interface VideoPlayerProps {
   /** المشتركون: بدون إعلان قبل البث + جودة HD */
   isPremium: boolean;
   poster?: string;
+  /** قواعد «عدم الإزعاج»: false في آخر 10 دقائق/بدل الضائع/الترجيح وللمشتركين */
+  allowAds?: boolean;
+  /** شارة الراعي داخل المشغّل (≤ 4% من مساحة الشاشة) */
+  sponsor?: { title: string; link_url: string | null } | null;
+  /** تعثّر السيرفر: يُرجع true إذا نُقل المشاهد لسيرفر بديل (وإلا تظهر رسالة الخطأ) */
+  onFailover?: (reason: "error" | "stall") => boolean;
+  /** إشعار عابر فوق المشغّل (مثل: نقلناك إلى سيرفر 2..) */
+  notice?: string | null;
+  /** طبقة إضافية داخل حاوية المشغّل (تظهر في ملء الشاشة أيضاً) — مثل تنبيه الهدف */
+  overlay?: React.ReactNode;
 }
 
 const MAX_NETWORK_RETRIES = 3;
 const CONTROLS_HIDE_MS = 3000;
+/** انتظار أطول من هذا = سيرفر متعثر */
+const STALL_MS = 9000;
 
 /**
  * مشغل بث يدعم HLS (.m3u8):
@@ -37,12 +49,29 @@ const CONTROLS_HIDE_MS = 3000;
  * - اختيار الجودة، العودة للبث المباشر، ملء الشاشة، صورة داخل صورة، اختصارات لوحة المفاتيح
  * - استعادة تلقائية من أخطاء الشبكة والوسائط
  */
-export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlayerProps) {
+export function VideoPlayer({
+  src,
+  title,
+  isLive,
+  isPremium,
+  poster,
+  allowAds = !isPremium,
+  sponsor = null,
+  onFailover,
+  notice = null,
+  overlay = null,
+}: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const retriesRef = useRef(0);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** موضع المشاهدة لاستئنافه بعد تبديل السيرفر (للإعادة/غير المباشر) */
+  const resumeAt = useRef<number | null>(null);
+  const loadedSrc = useRef<string | null>(null);
+  const failoverRef = useRef(onFailover);
+  failoverRef.current = onFailover;
 
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +94,15 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
     hlsRef.current = null;
   }, []);
 
+  const failover = useCallback(
+    (reason: "error" | "stall") => {
+      const video = videoRef.current;
+      if (video && !isLive) resumeAt.current = video.currentTime;
+      return failoverRef.current?.(reason) ?? false;
+    },
+    [isLive],
+  );
+
   const load = useCallback(async () => {
     const video = videoRef.current;
     if (!video) return;
@@ -72,6 +110,15 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
     setError(null);
     setStatus("loading");
     retriesRef.current = 0;
+    loadedSrc.current = src;
+
+    // استئناف نفس الموضع بعد التبديل (المباشر يعود لحافة البث تلقائياً)
+    const seekResume = () => {
+      if (resumeAt.current !== null && !isLive) {
+        video.currentTime = resumeAt.current;
+      }
+      resumeAt.current = null;
+    };
 
     const { default: HlsLib } = await import("hls.js");
 
@@ -94,6 +141,7 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
           hls.autoLevelCapping = cap;
           setMaxLevel(cap);
         }
+        seekResume();
         video.play().catch(() => setStatus("paused"));
       });
       hls.on(HlsLib.Events.LEVEL_SWITCHED, (_e, data) => {
@@ -108,8 +156,9 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
           hls.recoverMediaError();
         } else {
           destroy();
+          if (failover("error")) return; // نُقل المشاهد لسيرفر بديل
           setStatus("error");
-          setError("تعذّر تحميل البث. تحقق من اتصالك ثم أعد المحاولة.");
+          setError("السيرفر لا يستجيب. غيّر السيرفر أو أعد المحاولة.");
         }
       });
 
@@ -118,17 +167,27 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       // Safari / iOS: دعم HLS أصلي
       video.src = src;
+      video.addEventListener("loadedmetadata", seekResume, { once: true });
       video.play().catch(() => setStatus("paused"));
     } else {
       setStatus("error");
       setError("متصفحك لا يدعم تشغيل البث المباشر.");
     }
-  }, [destroy, isLive, isPremium, src]);
+  }, [destroy, failover, isLive, isPremium, src]);
 
   useEffect(() => destroy, [destroy]);
 
+  // تبديل السيرفر أثناء المشاهدة: نفس الموضع، بدون إعادة تحميل الصفحة
+  useEffect(() => {
+    if (loadedSrc.current === null || loadedSrc.current === src) return;
+    const video = videoRef.current;
+    if (video && !isLive && resumeAt.current === null) resumeAt.current = video.currentTime;
+    void load();
+  }, [src, isLive, load]);
+
+  // إعلان قبل البث للمجاني فقط، ولا إعلانات في فترات «عدم الإزعاج»
   const start = () => {
-    if (!isPremium) setStatus("ad");
+    if (allowAds && !isPremium) setStatus("ad");
     else void load();
   };
 
@@ -137,9 +196,27 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
     const video = videoRef.current;
     if (!video) return;
 
-    const onPlaying = () => setStatus("playing");
-    const onPause = () => setStatus((s) => (s === "error" ? s : "paused"));
-    const onWaiting = () => setStatus("loading");
+    const clearStall = () => {
+      if (stallTimer.current) clearTimeout(stallTimer.current);
+      stallTimer.current = null;
+    };
+    const onPlaying = () => {
+      clearStall();
+      setStatus("playing");
+    };
+    const onPause = () => {
+      clearStall();
+      setStatus((s) => (s === "error" ? s : "paused"));
+    };
+    // تقطّع طويل = سيرفر متعثر → تبديل تلقائي (إن كان مفعّلاً)
+    const onWaiting = () => {
+      setStatus("loading");
+      clearStall();
+      stallTimer.current = setTimeout(() => {
+        stallTimer.current = null;
+        if (!video.paused) failover("stall");
+      }, STALL_MS);
+    };
     const onVolume = () => {
       setMuted(video.muted);
       setVolume(video.volume);
@@ -152,8 +229,9 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
     };
     const onNativeError = () => {
       if (hlsRef.current) return; // hls.js يتعامل مع أخطائه
+      if (failover("error")) return;
       setStatus("error");
-      setError("تعذّر تشغيل البث.");
+      setError("السيرفر لا يستجيب. غيّر السيرفر أو أعد المحاولة.");
     };
 
     video.addEventListener("playing", onPlaying);
@@ -163,6 +241,7 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
     video.addEventListener("timeupdate", onTime);
     video.addEventListener("error", onNativeError);
     return () => {
+      clearStall();
       video.removeEventListener("playing", onPlaying);
       video.removeEventListener("pause", onPause);
       video.removeEventListener("waiting", onWaiting);
@@ -170,7 +249,7 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
       video.removeEventListener("timeupdate", onTime);
       video.removeEventListener("error", onNativeError);
     };
-  }, [isLive]);
+  }, [isLive, failover]);
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
@@ -272,7 +351,7 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
       onMouseMove={revealControls}
       onTouchStart={revealControls}
       className={`group relative aspect-video w-full overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-        isFullscreen ? "" : "rounded-2xl"
+        isFullscreen ? "" : "rounded-card"
       } ${started && !showControls ? "cursor-none" : ""}`}
     >
       <video
@@ -289,16 +368,16 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
         <button
           type="button"
           onClick={start}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-t from-black/80 via-black/40 to-black/20 text-white"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-t from-black/85 via-black/45 to-black/25 text-white"
         >
-          <span className="grid size-18 place-items-center rounded-full bg-brand text-brand-fg shadow-lg shadow-brand/30 transition group-hover:scale-110">
+          <span className="grid size-18 place-items-center rounded-full bg-brand text-brand-fg transition group-hover:bg-brand-pressed">
             <PlayIcon width={30} height={30} />
           </span>
-          <span className="text-sm font-bold">{isLive ? "شاهد البث المباشر" : "شاهد المباراة"}</span>
+          <span className="font-display text-base font-extrabold">{isLive ? "شاهد الآن" : "شاهد المباراة"}</span>
         </button>
       )}
 
-      {/* إعلان قبل البث (النسخة المجانية) */}
+      {/* إعلان قبل البث (النسخة المجانية خارج فترات «عدم الإزعاج») */}
       {status === "ad" && <PreRollAd onDone={() => void load()} />}
 
       {/* مؤشر التحميل */}
@@ -312,13 +391,22 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
       {status === "error" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 p-4 text-center text-white">
           <p className="text-sm">{error}</p>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="rounded-full bg-brand px-5 py-2 text-sm font-bold text-brand-fg"
-          >
-            إعادة المحاولة
+          <button type="button" onClick={() => void load()} className="rounded-btn bg-brand px-5 py-2 text-sm font-bold text-brand-fg">
+            أعد المحاولة
           </button>
+        </div>
+      )}
+
+      {/* طبقات إضافية (تنبيه الهدف) — بعد بدء المشاهدة فقط */}
+      {started && status !== "error" && overlay}
+
+      {/* إشعار التبديل — ظل واحد فقط للعناصر العائمة فوق البث: 0 12 32 / 50% */}
+      {notice && (
+        <div
+          role="status"
+          className="pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-bg/90 px-4 py-2 text-xs font-semibold text-fg shadow-[0_12px_32px_rgb(0_0_0/0.5)] ring-1 ring-border"
+        >
+          {notice}
         </div>
       )}
 
@@ -328,14 +416,28 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
           type="button"
           onClick={goLive}
           disabled={!behindLive}
-          className={`absolute top-3 start-3 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold text-white transition ${
-            behindLive ? "bg-black/60 hover:bg-live" : "bg-live"
+          className={`absolute top-3 start-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold transition ${
+            behindLive ? "bg-bg/80 text-fg hover:bg-live/20" : "bg-bg/80 text-fg"
           }`}
           title={behindLive ? "العودة إلى البث المباشر" : "مباشر"}
         >
-          <span className="size-1.5 rounded-full bg-white" />
-          {behindLive ? "العودة للمباشر" : "مباشر"}
+          <span className="live-dot" aria-hidden />
+          {behindLive ? "العودة للمباشر" : "LIVE"}
         </button>
+      )}
+
+      {/* الراعي داخل المشغّل: شارة صغيرة في الزاوية السفلية — max 20%×20% = 4% من المساحة كحد أقصى */}
+      {sponsor && allowAds && started && status !== "error" && (
+        <a
+          href={sponsor.link_url ?? undefined}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          className={`absolute end-3 z-10 flex max-h-[20%] max-w-[20%] items-center gap-1 overflow-hidden rounded-full bg-bg/75 px-2.5 py-1 text-[10px] whitespace-nowrap text-body ring-1 ring-white/10 transition-[bottom] ${
+            showControls ? "bottom-16" : "bottom-3"
+          }`}
+        >
+          بدعم من <b className="truncate text-fg">{sponsor.title}</b>
+        </a>
       )}
 
       {/* شريط التحكم — اتجاهه LTR مثل أغلب المشغلات */}
@@ -385,7 +487,7 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
           </div>
 
           {isVod && (
-            <span className="ms-2 text-xs tabular-nums text-white/80">
+            <span className="ms-2 text-xs num text-white/80">
               {formatTime(progress.current)} / {formatTime(progress.duration)}
             </span>
           )}
@@ -400,7 +502,7 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
                   </span>
                 </ControlButton>
                 {showQuality && (
-                  <ul role="menu" className="absolute end-0 bottom-11 min-w-32 overflow-hidden rounded-lg bg-black/90 py-1 text-sm ring-1 ring-white/10">
+                  <ul role="menu" className="absolute end-0 bottom-11 min-w-32 overflow-hidden rounded-btn bg-black/90 py-1 text-sm ring-1 ring-white/10">
                     {[{ index: -1, label: "تلقائي" }, ...levels.map((l, i) => ({ index: i, label: `${l.height}p` }))]
                       .reverse()
                       .map((option) =>
@@ -409,11 +511,11 @@ export function VideoPlayer({ src, title, isLive, isPremium, poster }: VideoPlay
                             <Link
                               href="/subscribe"
                               role="menuitem"
-                              title="جودة HD للمشتركين"
+                              title="جودة أعلى لمشتركي plus"
                               className="flex w-full items-center justify-between gap-3 px-4 py-1.5 text-white/50 hover:bg-white/10"
                             >
                               {option.label}
-                              <span className="rounded bg-gold px-1 text-[9px] font-black text-black">🔒 HD</span>
+                              <span className="rounded-badge bg-gold px-1 text-[9px] font-black text-gold-fg">plus</span>
                             </Link>
                           </li>
                         ) : (
@@ -456,7 +558,7 @@ function ControlButton({ label, onClick, children }: { label: string; onClick: (
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-9 min-w-9 items-center justify-center gap-1 rounded-md px-1.5 transition hover:bg-white/15"
+      className="flex h-9 min-w-9 items-center justify-center gap-1 rounded-badge px-1.5 transition hover:bg-white/15"
     >
       {children}
     </button>

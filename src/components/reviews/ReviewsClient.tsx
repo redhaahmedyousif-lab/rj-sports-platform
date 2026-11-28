@@ -45,7 +45,7 @@ export function ReviewsClient({ initial }: { initial: ReviewPage }) {
 
       <div className="min-w-0 space-y-4">
         {reviews.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted">
+          <p className="rounded-card border border-dashed border-border p-10 text-center text-sm text-muted">
             لا توجد تقييمات بعد — كن أول من يقيّم المنصة!
           </p>
         ) : (
@@ -104,7 +104,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: (r: ReviewDTO) => void }) {
         const fd = new FormData(e.currentTarget);
         start(() => action(fd));
       }}
-      className="relative space-y-4 rounded-xl border border-border bg-surface p-5 lg:sticky lg:top-20"
+      className="relative space-y-4 rounded-card border border-border bg-surface p-5 lg:sticky lg:top-20"
       aria-labelledby="review-form-title"
     >
       <h3 id="review-form-title" className="font-extrabold">
@@ -123,7 +123,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: (r: ReviewDTO) => void }) {
           placeholder="اسمك أو لقبك"
           aria-invalid={Boolean(err?.name)}
           aria-describedby={err?.name ? "review-name-error" : undefined}
-          className={`w-full rounded-lg border bg-bg px-3 py-2.5 text-sm outline-none transition focus:border-brand ${err?.name ? "border-live" : "border-border"}`}
+          className={`w-full rounded-btn border bg-bg px-3 py-2.5 text-sm outline-none transition focus:border-brand ${err?.name ? "border-live" : "border-border"}`}
         />
         {err?.name && <p id="review-name-error" className="text-xs text-live">{err.name}</p>}
       </div>
@@ -142,7 +142,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: (r: ReviewDTO) => void }) {
           <span
             data-testid="char-counter"
             aria-live="polite"
-            className={`text-xs tabular-nums ${count > REVIEW_BODY_MAX ? "font-bold text-live" : count > REVIEW_BODY_MAX * 0.9 ? "text-gold" : "text-muted"}`}
+            className={`text-xs num ${count > REVIEW_BODY_MAX ? "font-bold text-live" : count > REVIEW_BODY_MAX * 0.9 ? "text-gold" : "text-muted"}`}
           >
             {count}/{REVIEW_BODY_MAX}
           </span>
@@ -156,7 +156,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: (r: ReviewDTO) => void }) {
           placeholder="ما الذي أعجبك؟ وما الذي تتمنى تحسينه؟"
           aria-invalid={Boolean(err?.body) || count > REVIEW_BODY_MAX}
           aria-describedby={err?.body ? "review-body-error" : undefined}
-          className={`w-full resize-y rounded-lg border bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none transition focus:border-brand ${err?.body || count > REVIEW_BODY_MAX ? "border-live" : "border-border"}`}
+          className={`w-full resize-y rounded-btn border bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none transition focus:border-brand ${err?.body || count > REVIEW_BODY_MAX ? "border-live" : "border-border"}`}
         />
         {err?.body && <p id="review-body-error" className="text-xs text-live">{err.body}</p>}
       </div>
@@ -172,7 +172,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: (r: ReviewDTO) => void }) {
       <button
         type="submit"
         disabled={pending || count > REVIEW_BODY_MAX}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand py-3 font-bold text-brand-fg transition hover:brightness-110 disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-btn bg-brand py-3 font-bold text-brand-fg transition hover:brightness-110 disabled:opacity-60"
       >
         {pending && <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-brand-fg/30 border-t-brand-fg" />}
         {pending ? "جارٍ الإرسال…" : "إرسال التقييم"}

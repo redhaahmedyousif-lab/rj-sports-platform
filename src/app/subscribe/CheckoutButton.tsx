@@ -55,7 +55,7 @@ export function CheckoutButton({ userId, email }: { userId: string; email: strin
         type="button"
         onClick={openCheckout}
         disabled={!ready || loading}
-        className="w-full rounded-xl bg-gold py-3.5 text-lg font-extrabold text-black transition hover:brightness-110 disabled:opacity-70"
+        className="w-full rounded-card bg-gold py-3.5 text-lg font-extrabold text-gold-fg transition hover:brightness-110 disabled:opacity-70"
       >
         {loading ? "جارٍ فتح الدفع الآمن…" : "اشترك الآن — 1.99$ / شهرياً"}
       </button>

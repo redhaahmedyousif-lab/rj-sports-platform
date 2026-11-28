@@ -116,7 +116,7 @@ function StatRow({
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between text-sm tabular-nums">
+      <div className="mb-1.5 flex items-center justify-between text-sm num">
         <Value text={fmt(home)} leading={home > away} color="var(--color-home)" />
         <span className="text-xs text-muted">{label}</span>
         <Value text={fmt(away)} leading={away > home} color="var(--color-away)" />
@@ -137,7 +137,7 @@ function StatRow({
 function Value({ text, leading, color }: { text: string; leading: boolean; color: string }) {
   return (
     <span
-      className={`min-w-10 rounded-md px-1.5 py-0.5 text-center font-bold ${leading ? "text-black" : ""}`}
+      className={`min-w-10 rounded-badge px-1.5 py-0.5 text-center font-bold ${leading ? "text-black" : ""}`}
       style={leading ? { background: color } : undefined}
     >
       {text}

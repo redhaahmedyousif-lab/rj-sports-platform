@@ -33,7 +33,7 @@ export function LoginForm({ next, googleEnabled }: { next: string; googleEnabled
           placeholder="name@example.com"
           aria-invalid={Boolean(sendState.error)}
           aria-describedby={sendState.error ? "email-error" : undefined}
-          className="w-full rounded-lg border border-border bg-bg px-4 py-3 text-left outline-none transition focus:border-brand"
+          className="w-full rounded-btn border border-border bg-bg px-4 py-3 text-left outline-none transition focus:border-brand"
         />
         {sendState.error && (
           <p id="email-error" role="alert" className="text-sm text-live">
@@ -43,7 +43,7 @@ export function LoginForm({ next, googleEnabled }: { next: string; googleEnabled
         <button
           type="submit"
           disabled={sending}
-          className="w-full rounded-lg bg-brand py-3 font-bold text-brand-fg transition hover:brightness-110 disabled:opacity-60"
+          className="w-full rounded-btn bg-brand py-3 font-bold text-brand-fg transition hover:brightness-110 disabled:opacity-60"
         >
           {sending ? "جارٍ الإرسال…" : "أرسل رمز الدخول"}
         </button>
@@ -61,7 +61,7 @@ export function LoginForm({ next, googleEnabled }: { next: string; googleEnabled
             <input type="hidden" name="next" value={next} />
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-white py-3 font-semibold text-black transition hover:bg-white/90"
+              className="flex w-full items-center justify-center gap-2 rounded-btn bg-white py-3 font-semibold text-black transition hover:bg-white/90"
             >
               <GoogleIcon />
               المتابعة بحساب Google
@@ -111,7 +111,7 @@ function CodeStep({
           maxLength={6}
           placeholder="••••••"
           aria-invalid={Boolean(verifyState.error)}
-          className="w-full rounded-lg border border-border bg-bg px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] outline-none transition focus:border-brand"
+          className="w-full rounded-btn border border-border bg-bg px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] outline-none transition focus:border-brand"
         />
         {verifyState.error && (
           <p role="alert" className="text-sm text-live">
@@ -121,7 +121,7 @@ function CodeStep({
         <button
           type="submit"
           disabled={verifying}
-          className="w-full rounded-lg bg-brand py-3 font-bold text-brand-fg transition hover:brightness-110 disabled:opacity-60"
+          className="w-full rounded-btn bg-brand py-3 font-bold text-brand-fg transition hover:brightness-110 disabled:opacity-60"
         >
           {verifying ? "جارٍ التحقق…" : "تسجيل الدخول"}
         </button>

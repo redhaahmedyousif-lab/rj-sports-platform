@@ -67,7 +67,7 @@ export function MatchTimeline({ match }: { match: MatchDetails }) {
             <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted ring-1 ring-border">
               {row.label}
               {row.score && (
-                <span dir="ltr" className="mx-2 font-bold text-fg tabular-nums">
+                <span dir="ltr" className="mx-2 font-bold text-fg num">
                   {row.score[1]} - {row.score[0]}
                 </span>
               )}
@@ -96,7 +96,7 @@ function TimelineEvent({ event, score }: { event: MatchEvent; score?: [number, n
         <p className="line-clamp-2 text-xs text-muted">
           {/* النتيجة بعد الهدف في السطر الثاني حتى لا تزاحم اسم اللاعب على الجوال */}
           {isGoal && score && (
-            <span dir="ltr" className="me-1.5 inline-block rounded bg-surface-2 px-1.5 font-bold text-fg tabular-nums">
+            <span dir="ltr" className="me-1.5 inline-block rounded bg-surface-2 px-1.5 font-bold text-fg num">
               {score[1]} - {score[0]}
             </span>
           )}
@@ -110,7 +110,7 @@ function TimelineEvent({ event, score }: { event: MatchEvent; score?: [number, n
     <li className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-1.5">
       <div className="flex min-w-0 justify-end">{isHome && content}</div>
       <span
-        className={`z-10 grid min-w-11 place-items-center rounded-full px-1.5 py-1 text-xs font-bold tabular-nums ring-1 ${
+        className={`z-10 grid min-w-11 place-items-center rounded-full px-1.5 py-1 text-xs font-bold num ring-1 ${
           isGoal ? "bg-brand text-brand-fg ring-brand" : "bg-surface text-muted ring-border"
         }`}
       >

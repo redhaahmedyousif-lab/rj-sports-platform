@@ -13,7 +13,7 @@ export function StatsEditor({ matchId, stats, homeName, awayName }: { matchId: s
   const onSubmit = useSubmit(action);
 
   return (
-    <details className="group rounded-xl border border-border bg-surface">
+    <details className="group rounded-card border border-border bg-surface">
       <summary className="flex cursor-pointer list-none items-center justify-between p-5 font-extrabold">
         الإحصائيات الحية
         <span className="text-muted transition group-open:rotate-180">⌄</span>
@@ -45,14 +45,14 @@ export function StatsEditor({ matchId, stats, homeName, awayName }: { matchId: s
                   inputMode="decimal"
                   defaultValue={value?.[i] ?? ""}
                   aria-label={`${STAT_LABEL[key]} — ${side === "home" ? homeName : awayName}`}
-                  className={`rounded-lg border bg-bg px-2 py-1.5 text-center text-sm tabular-nums outline-none focus:border-brand ${error ? "border-live" : "border-border"}`}
+                  className={`rounded-btn border bg-bg px-2 py-1.5 text-center text-sm num outline-none focus:border-brand ${error ? "border-live" : "border-border"}`}
                 />
               ))}
             </div>
           );
         })}
         <div className="flex items-center gap-3 pt-2">
-          <button type="submit" disabled={pending} className="rounded-lg bg-brand px-5 py-2 text-sm font-bold text-brand-fg disabled:opacity-60">
+          <button type="submit" disabled={pending} className="rounded-btn bg-brand px-5 py-2 text-sm font-bold text-brand-fg disabled:opacity-60">
             {pending ? "جارٍ الحفظ…" : "حفظ الإحصائيات"}
           </button>
           {state.message && (

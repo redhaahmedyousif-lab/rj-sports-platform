@@ -1,29 +1,26 @@
 import Link from "next/link";
-import { BallIcon, CrownIcon } from "@/components/ui/icons";
+import { Logo } from "@/components/brand/Logo";
+import { SocialIcon } from "@/components/home/PartnersSection";
+import { getSiteLinks } from "@/lib/data/links";
 import { getCurrentUser, isPremiumUser } from "@/lib/data/user";
 import { SITE_NAME } from "@/lib/brand";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 // العناصر ذات soon: true تُفعَّل في المراحل القادمة
-const NAV = [
+const NAV: { href: string; label: string; soon?: boolean }[] = [
   { href: "/", label: "المباريات" },
-  { href: "/news", label: "الأخبار", soon: true },
-  { href: "/leagues", label: "البطولات", soon: true },
+  { href: "/leagues", label: "البطولات" },
+  { href: "/news", label: "الأخبار" },
 ];
 
 export async function Header() {
-  const [user, isPremium] = await Promise.all([getCurrentUser(), isPremiumUser()]);
+  const [user, isPremium, headerLinks] = await Promise.all([getCurrentUser(), isPremiumUser(), getSiteLinks("header")]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
-        <Link href="/" aria-label={`${SITE_NAME} — الرئيسية`} className="flex items-center gap-2 text-lg font-extrabold">
-          <span className="grid size-8 place-items-center rounded-lg bg-brand text-brand-fg">
-            <BallIcon width={18} height={18} />
-          </span>
-          <span>
-            GoalMood <span className="text-brand">plus</span>
-          </span>
+        <Link href="/" aria-label={`${SITE_NAME} — الرئيسية`} className="shrink-0">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-1 sm:flex">
@@ -36,7 +33,7 @@ export async function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-md px-3 py-1.5 text-sm text-muted transition hover:bg-surface hover:text-fg"
+                className="rounded-btn px-3 py-1.5 text-sm font-semibold text-body transition hover:bg-surface hover:text-fg"
               >
                 {item.label}
               </Link>
@@ -45,18 +42,30 @@ export async function Header() {
         </nav>
 
         <div className="ms-auto flex items-center gap-2">
+          {/* روابط الهيدر (من لوحة التحكم) — أيقونات صغيرة على الشاشات الكبيرة فقط */}
+          {headerLinks.slice(0, 3).map((l) => (
+            <a
+              key={l.id}
+              href={l.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={l.label}
+              aria-label={`${l.label} (يفتح في نافذة جديدة)`}
+              className="hidden size-8 place-items-center rounded-full text-body ring-1 ring-border transition hover:text-fg md:grid"
+            >
+              <SocialIcon icon={l.platform} size={15} />
+            </a>
+          ))}
           {isPremium ? (
-            <span className="flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-sm font-bold text-black" title="أنت مشترك">
-              <CrownIcon width={16} height={16} />
-              Premium
+            <span className="rounded-full bg-gold px-3 py-1.5 font-display text-xs font-extrabold text-gold-fg" title="أنت مشترك في plus">
+              plus
             </span>
           ) : (
             <Link
               href="/subscribe"
-              className="flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1.5 text-sm font-bold text-gold ring-1 ring-gold/30 transition hover:bg-gold/25"
+              className="rounded-full bg-gold px-3.5 py-1.5 font-display text-xs font-extrabold text-gold-fg transition hover:bg-gold-deep"
             >
-              <CrownIcon width={16} height={16} />
-              Premium
+              ترقَّ إلى plus
             </Link>
           )}
 
@@ -77,6 +86,15 @@ export async function Header() {
             ))}
         </div>
       </div>
+
+      {/* الجوال: الأقسام في سطر ثانٍ (القائمة الأفقية أعلاه مخفية تحت sm) */}
+      <nav aria-label="الأقسام" className="flex justify-center gap-1 border-t border-border/60 px-4 py-1 sm:hidden">
+        {NAV.filter((item) => !item.soon).map((item) => (
+          <Link key={item.href} href={item.href} className="rounded-badge px-4 py-1.5 text-sm text-muted transition hover:bg-surface hover:text-fg">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

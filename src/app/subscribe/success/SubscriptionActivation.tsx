@@ -44,7 +44,7 @@ export function SubscriptionActivation({ initiallyPremium }: { initiallyPremium:
         <div className="mx-auto grid size-16 place-items-center rounded-full bg-brand/20 text-3xl text-brand">✓</div>
         <h1 className="text-2xl font-extrabold">مرحباً بك في Premium!</h1>
         <p className="text-muted">تم تفعيل اشتراكك. استمتع بالمباريات بدون إعلانات وبجودة HD.</p>
-        <Link href="/" className="inline-block rounded-xl bg-brand px-6 py-3 font-bold text-brand-fg">
+        <Link href="/" className="inline-block rounded-card bg-brand px-6 py-3 font-bold text-brand-fg">
           شاهد المباريات الآن
         </Link>
       </div>

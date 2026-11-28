@@ -11,7 +11,8 @@ const MATCH_SELECT = `
   *,
   league:leagues(*),
   home_team:teams!matches_home_team_id_fkey(*),
-  away_team:teams!matches_away_team_id_fkey(*)
+  away_team:teams!matches_away_team_id_fkey(*),
+  servers:stream_servers(id,label,url,quality,commentary,note,status,priority,premium_only)
 `;
 
 /** جلب مباريات يوم محدد (مفتاح YYYY-MM-DD بتوقيت التطبيق) */
@@ -94,3 +95,20 @@ export const getMatchById = cache(async (id: string): Promise<MatchDetails | nul
     events: (eventsRes.data ?? []) as MatchEvent[],
   };
 });
+
+/** المباريات الجارية فقط (للشريط الجانبي في صفحة المباراة) — استعلام خفيف بدل جلب كل مباريات اليوم */
+export async function getLiveMatches(limit = 7): Promise<MatchWithRelations[]> {
+  if (!isSupabaseConfigured) return getMockMatches().filter((m) => isLive(m.status)).slice(0, limit);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("matches")
+    .select(MATCH_SELECT)
+    .in("status", ["live", "halftime", "penalties"])
+    .order("kickoff_at")
+    .limit(limit);
+  if (error) {
+    console.error("[getLiveMatches]", error.message);
+    return [];
+  }
+  return (data ?? []) as MatchWithRelations[];
+}

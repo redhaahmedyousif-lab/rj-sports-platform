@@ -1,22 +1,86 @@
 @import "tailwindcss";
 
-/* ألوان الهوية — عدّلها هنا لتتغير في كل الموقع */
+/* =============================================================
+   GoalMood plus — نظام الهوية (دليل الهوية البصرية V1.0 · 2026)
+   «ملعبٌ ليلي.. والأضواء على اللعب»
+   ============================================================= */
 @theme {
-  --color-bg: #0b0f14;
-  --color-surface: #131a22;
-  --color-surface-2: #1a232e;
-  --color-border: #243040;
-  --color-muted: #8b98a9;
-  --color-fg: #e8edf3;
-  --color-brand: #22c55e;
-  --color-brand-fg: #052e14;
-  --color-live: #ef4444;
-  --color-gold: #f5b83d;
-  --color-home: #22c55e;
-  --color-away: #60a5fa;
-  --color-pitch: #14532d;
+  /* الخلفيات والأسطح */
+  --color-bg: #0b0f14; /* ليل الملعب — الخلفية العامة */
+  --color-surface: #121821; /* نفق اللاعبين — البطاقات */
+  --color-surface-2: #1a2230; /* دكة البدلاء — مرتفع / تمرير */
+  --color-border: #263142; /* خط التماس — الحدود والفواصل */
 
-  --font-sans: var(--font-cairo), system-ui, sans-serif;
+  /* النصوص */
+  --color-fg: #f2f5f8; /* طبشور — العناوين والنتائج */
+  --color-body: #b4bdcb; /* رماد — النص الجاري */
+  --color-muted: #8a94a6; /* غبار — الوقت والتسميات */
+
+  /* الأساسي — أخضر الكشّاف: «شاهد الآن»، شريط التقدم، الحالة النشطة */
+  --color-brand: #22e39a;
+  --color-brand-pressed: #12b97a;
+  --color-brand-fg: #041400; /* نص داكن دائماً فوق الأخضر */
+
+  /* الثانوي — أزرق المدرج: الروابط والمعلومات واختيار السيرفر */
+  --color-info: #3d7bff;
+  --color-info-text: #6fa0ff;
+
+  /* التمييز — ذهب الكأس: plus والاشتراك والأدوار الإقصائية فقط */
+  --color-gold: #f5c451;
+  --color-gold-deep: #c98f10;
+  --color-gold-fg: #1e1503;
+
+  /* وظيفي — أحمر المباشر: «مباشر» والبطاقات الحمراء والتنبيهات الحرجة */
+  --color-live: #ff4d5e;
+  --color-live-text: #ff6b79;
+
+  /* ألوان الفريقين في الرسوم (الإحصائيات/التشكيلة) */
+  --color-home: #22e39a;
+  --color-away: #3d7bff;
+  --color-pitch: #0f2a1f;
+
+  /* الحواف: 8 شارات · 12 أزرار · 20 بطاقات · 28 واجهات كبرى · Pill للحالات والسيرفرات */
+  --radius-badge: 8px;
+  --radius-btn: 12px;
+  --radius-card: 20px;
+  --radius-panel: 28px;
+
+  /* ثلاثة أصوات */
+  --font-sans: var(--font-plex), system-ui, sans-serif; /* النصوص والأخبار والواجهة */
+  --font-display: var(--font-alexandria), var(--font-plex), sans-serif; /* العناوين والبطولات والفرق */
+  --font-score: var(--font-saira), ui-monospace, sans-serif; /* النتائج والوقت والدقائق */
+
+  --animate-live-pulse: live-pulse 1.6s ease-out infinite;
+
+  @keyframes live-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 77 94 / 0.55);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 7px rgb(255 77 94 / 0);
+    }
+  }
+}
+
+/* تنبيه الهدف: دخول قصير من الأعلى، وشريط مدة يتناقص (يُستخدمان عبر motion-safe فقط) */
+@keyframes goal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes goal-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 html {
@@ -24,15 +88,95 @@ html {
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-fg);
+  color: var(--color-body);
   -webkit-font-smoothing: antialiased;
+  /* كشّاف واحد من الزاوية العليا (≤ 16%) + خطوط الملعب نسيجاً خلفياً (6%) */
+  background:
+    radial-gradient(900px 520px at 85% -120px, rgb(34 227 154 / 0.12), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='2'%3E%3Crect x='40' y='40' width='1120' height='680' rx='4'/%3E%3Cpath d='M600 40v680'/%3E%3Ccircle cx='600' cy='380' r='92'/%3E%3Crect x='40' y='220' width='150' height='320'/%3E%3Crect x='1010' y='220' width='150' height='320'/%3E%3C/svg%3E")
+      center 64px / min(1400px, 140vw) auto no-repeat,
+    var(--color-bg);
+  background-attachment: fixed;
 }
 
-/* إخفاء شريط التمرير الأفقي في شريط التواريخ */
+h1,
+h2,
+h3,
+h4 {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+}
+
+strong,
+b {
+  color: var(--color-fg);
+}
+
+::selection {
+  background: rgb(34 227 154 / 0.3);
+  color: var(--color-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* أرقام النتائج والوقت: Saira Condensed، أرقام لاتينية متساوية العرض (لا «تقفز» عند التغير) */
+@utility num {
+  font-family: var(--font-score);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.01em;
+}
+
+/* نقطة المباشر: نبض 1.6 ثانية */
+@utility live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-live);
+  animation: var(--animate-live-pulse);
+}
+
+/* الفاصل التوقيعي «خط المنتصف» — بين الأقسام الكبرى فقط */
+@utility midline {
+  position: relative;
+  height: 14px;
+  background: linear-gradient(var(--color-border), var(--color-border)) center / 100% 1px no-repeat;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    translate: -50% 0;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: var(--color-bg);
+  }
+}
+
+/* إخفاء شريط التمرير الأفقي في شريط التواريخ والفلاتر */
 .no-scrollbar {
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* «تقليل الحركة»: يتوقف النبض وكل الحركات غير الضرورية */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .live-dot {
+    animation: none !important;
+  }
 }

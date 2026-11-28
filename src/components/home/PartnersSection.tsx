@@ -1,8 +1,12 @@
-import { activePartners, type PartnerIcon } from "@/config/partners";
+import { getSiteLinks } from "@/lib/data/links";
+import type { LinkPlatform } from "@/types/database";
 
-/** قنواتنا وشركاؤنا — أزرار روابط خارجية بتصميم داكن */
-export function PartnersSection() {
-  const partners = activePartners();
+/**
+ * قنواتنا وشركاؤنا — من لوحة التحكم (القنوات والشركاء)، وإلا روابط البيئة الافتراضية.
+ * أيقونات بلون النص (دليل الهوية: لا أيقونات ملوّنة).
+ */
+export async function PartnersSection() {
+  const partners = await getSiteLinks("partners");
   if (partners.length === 0) return null;
 
   return (
@@ -18,21 +22,20 @@ export function PartnersSection() {
         {partners.map((p) => (
           <li key={p.id}>
             <a
-              href={p.href}
+              href={p.url}
               target="_blank"
               rel="noopener noreferrer"
-              data-partner={p.id}
-              className="group flex items-center gap-4 rounded-xl border border-border bg-surface p-4 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
+              data-partner={p.platform}
+              className="group flex items-center gap-4 rounded-card border border-border bg-surface p-4 transition hover:border-info/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
             >
               <span
-                className="grid size-12 shrink-0 place-items-center rounded-xl ring-1 ring-white/10 transition group-hover:scale-105"
-                style={{ background: `color-mix(in oklab, ${p.color} 16%, transparent)`, color: p.color }}
+                className="grid size-12 shrink-0 place-items-center rounded-btn bg-bg text-fg ring-1 ring-border transition group-hover:ring-info/50"
               >
-                <SocialIcon icon={p.icon} />
+                <SocialIcon icon={p.platform} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-bold">{p.name}</span>
-                <span className="block truncate text-xs text-muted">{p.description}</span>
+                <span className="block font-display font-bold text-fg">{p.label}</span>
+                <span className="block truncate text-xs text-muted">{p.description ?? ""}</span>
               </span>
               <span aria-hidden className="text-muted transition group-hover:-translate-x-1 group-hover:text-fg">
                 ←
@@ -46,8 +49,8 @@ export function PartnersSection() {
   );
 }
 
-function SocialIcon({ icon }: { icon: PartnerIcon }) {
-  const props = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true } as const;
+export function SocialIcon({ icon, size = 24 }: { icon: LinkPlatform; size?: number }) {
+  const props = { width: size, height: size, viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true } as const;
   switch (icon) {
     case "telegram":
       return (
@@ -85,6 +88,25 @@ function SocialIcon({ icon }: { icon: PartnerIcon }) {
       return (
         <svg {...props}>
           <path d="M16.6 3c.4 2.2 1.8 3.6 4 3.8v3.1a7.2 7.2 0 0 1-4-1.3v6.2A5.8 5.8 0 1 1 10.8 9v3.2a2.7 2.7 0 1 0 2.7 2.7V3h3.1z" />
+        </svg>
+      );
+    case "facebook":
+      return (
+        <svg {...props}>
+          <path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2H7.6v3.3h2.8V22H14v-10.2h2.8l.4-3.3H14z" />
+        </svg>
+      );
+    case "snapchat":
+      return (
+        <svg {...props} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+          <path d="M12 3c3 0 5 2.2 5 5.2v2.3l1.8-.6.6 1.4-2.3 1.2c.6 1.6 2 2.9 3.9 3.4-.4 1-1.7 1.2-2.6 1.3l-.4 1.4-2-.2c-1.2.3-2.2 1.6-4 1.6s-2.8-1.3-4-1.6l-2 .2-.4-1.4c-.9-.1-2.2-.3-2.6-1.3 1.9-.5 3.3-1.8 3.9-3.4l-2.3-1.2.6-1.4 1.8.6V8.2C7 5.2 9 3 12 3z" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...props} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
         </svg>
       );
   }

@@ -5,7 +5,7 @@ export type FieldErrors = Partial<Record<string, string>>;
 type Result<T> = { ok: true; data: T } | { ok: false; errors: FieldErrors };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const MATCH_STATUSES: MatchStatus[] = ["scheduled", "live", "halftime", "finished", "postponed", "cancelled"];
+export const MATCH_STATUSES: MatchStatus[] = ["scheduled", "live", "halftime", "penalties", "finished", "postponed", "cancelled"];
 export const EVENT_TYPES: MatchEventType[] = [
   "goal",
   "penalty_goal",
@@ -54,6 +54,21 @@ export interface MatchInput {
   round: string | null;
   stream_url: string | null;
   is_featured: boolean;
+  /** بطاقة المنتهية (0007): سطر الملخص + رابطا الملخص والإعادة */
+  summary: string | null;
+  highlights_url: string | null;
+  replay_url: string | null;
+}
+
+/** رابط https اختياري (ملخص/إعادة). null فارغ، false غير صالح */
+function optionalHttps(value: string): string | null | false {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && value.length <= 2000 ? url.toString() : false;
+  } catch {
+    return false;
+  }
 }
 
 export function parseMatchForm(fd: { get(name: string): FormDataEntryValue | null }): Result<MatchInput> {
@@ -75,6 +90,11 @@ export function parseMatchForm(fd: { get(name: string): FormDataEntryValue | nul
 
   const venue = str(fd.get("venue")).slice(0, 120) || null;
   const round = str(fd.get("round")).slice(0, 60) || null;
+  // الحقول الإضافية اختيارية: النماذج القديمة/الاختبارات بدونها تبقى صالحة
+  const highlights = optionalHttps(str(fd.get("highlights_url")));
+  const replay = optionalHttps(str(fd.get("replay_url")));
+  if (highlights === false) errors.highlights_url = "رابط الملخص يجب أن يبدأ بـ https://";
+  if (replay === false) errors.replay_url = "رابط الإعادة يجب أن يبدأ بـ https://";
 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
@@ -89,6 +109,9 @@ export function parseMatchForm(fd: { get(name: string): FormDataEntryValue | nul
       round,
       stream_url: stream || null,
       is_featured: fd.get("is_featured") === "on",
+      summary: str(fd.get("summary")).slice(0, 160) || null,
+      highlights_url: highlights || null,
+      replay_url: replay || null,
     },
   };
 }

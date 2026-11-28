@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#22c55e"/>
-  <g fill="none" stroke="#052e14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="16" cy="16" r="10"/>
-    <path d="m16 11 4 3-1.5 4.5h-5L12 14z"/>
-    <path d="M16 6v5M20 14l5-1.5M18.5 18.5 21 23M13.5 18.5 11 23M12 14l-5-1.5"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- أيقونة التطبيق — النسخة المبسّطة (تحت 32px): بلا + وبحلقة أسمك -->
+  <rect width="48" height="48" rx="12" fill="#0b0f14"/>
+  <path d="M39.97 29.81A17 17 0 1 1 37.02 13.07" fill="none" stroke="#f2f5f8" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M19.5 16.2 31.2 24l-11.7 7.8z" fill="#22e39a" stroke="#22e39a" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>

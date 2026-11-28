@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { RealtimeRefresh } from "@/components/admin/RealtimeRefresh";
+import { deleteMatchQuick } from "@/app/admin-console/content-actions";
 import { requireAdmin } from "@/lib/admin/auth";
-import { listAdminMatches, type MatchListFilter } from "@/lib/admin/data";
+import { getCatalog, listAdminMatches, type MatchListFilter } from "@/lib/admin/data";
 import { APP_TIMEZONE } from "@/lib/utils/date";
 import { STATUS_LABEL } from "@/lib/admin/labels";
 
@@ -24,25 +26,27 @@ const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
   hour12: false,
 });
 
-export default async function AdminMatches({ searchParams }: { searchParams: Promise<{ filter?: string; q?: string; deleted?: string }> }) {
+export default async function AdminMatches({ searchParams }: { searchParams: Promise<{ filter?: string; q?: string; deleted?: string; league?: string }> }) {
   const { basePath } = await requireAdmin();
   const params = await searchParams;
   const filter = (FILTERS.some((f) => f.id === params.filter) ? params.filter : "upcoming") as MatchListFilter;
   const q = params.q?.slice(0, 50);
-  const matches = await listAdminMatches(filter, q);
+  const league = params.league && /^[0-9a-f-]{36}$/i.test(params.league) ? params.league : undefined;
+  const [matches, { leagues }] = await Promise.all([listAdminMatches(filter, q, league), getCatalog()]);
+  const extra = `${q ? `&q=${encodeURIComponent(q)}` : ""}${league ? `&league=${league}` : ""}`;
 
   return (
     <div className="space-y-4">
       <RealtimeRefresh tables={["matches"]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">المباريات</h1>
-        <Link href={`${basePath}/matches/new`} className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-brand-fg">
+        <Link href={`${basePath}/matches/new`} className="rounded-btn bg-brand px-4 py-2 text-sm font-bold text-brand-fg">
           + مباراة جديدة
         </Link>
       </div>
 
       {params.deleted && (
-        <p role="status" className="rounded-lg bg-brand/10 px-4 py-2 text-sm text-brand ring-1 ring-brand/30">
+        <p role="status" className="rounded-btn bg-brand/10 px-4 py-2 text-sm text-brand ring-1 ring-brand/30">
           تم حذف المباراة.
         </p>
       )}
@@ -52,7 +56,7 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
           {FILTERS.map((f) => (
             <Link
               key={f.id}
-              href={`${basePath}/matches?filter=${f.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+              href={`${basePath}/matches?filter=${f.id}${extra}`}
               aria-current={f.id === filter ? "page" : undefined}
               className={`rounded-full px-4 py-1.5 text-sm font-semibold ${f.id === filter ? "bg-surface-2 text-fg" : "text-muted hover:text-fg"}`}
             >
@@ -65,20 +69,20 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
           <input
             name="q"
             defaultValue={q}
-            placeholder="ابحث بالفريق أو البطولة…"
+            placeholder="ابحث بالفريق أو الجولة أو الملعب…"
             aria-label="بحث"
-            className="w-full min-w-48 rounded-full border border-border bg-surface px-4 py-2 text-sm outline-none focus:border-brand"
+            className="min-w-48 flex-1 rounded-full border border-border bg-surface px-4 py-2 text-sm outline-none focus:border-brand"
           />
         </form>
       </div>
 
-      <div className="relative overflow-x-auto rounded-xl border border-border bg-surface">
+      <div className="relative overflow-x-auto rounded-card border border-border bg-surface">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-border text-xs text-muted">
               <th scope="col" className="px-4 py-3 text-start font-semibold">الموعد</th>
               <th scope="col" className="px-4 py-3 text-start font-semibold">المباراة</th>
-              <th scope="col" className="px-4 py-3 text-start font-semibold">البطولة</th>
+              <th scope="col" className="px-4 py-3 text-start font-semibold">البطولة / الجولة</th>
               <th scope="col" className="px-4 py-3 font-semibold">الحالة</th>
               <th scope="col" className="px-4 py-3 font-semibold">بث</th>
               <th scope="col" className="px-4 py-3"><span className="sr-only">إجراءات</span></th>
@@ -93,12 +97,15 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
                   <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{dateFmt.format(new Date(m.kickoff_at))}</td>
                   <td className="px-4 py-3 font-semibold">
                     {m.home_team.name}
-                    <span dir="ltr" className="mx-2 inline-block text-muted tabular-nums">
+                    <span dir="ltr" className="mx-2 inline-block text-muted num">
                       {started ? `${m.away_score} - ${m.home_score}` : "×"}
                     </span>
                     {m.away_team.name}
                   </td>
-                  <td className="px-4 py-3 text-xs text-muted">{m.league.name}</td>
+                  <td className="px-4 py-3 text-xs text-muted">
+                    {m.league.name}
+                    {m.round && <span className="block">{m.round}</span>}
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.cls}`}>
                       {s.text}
@@ -107,9 +114,18 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
                   </td>
                   <td className="px-4 py-3 text-center">{m.stream_url ? "✓" : <span className="text-muted">—</span>}</td>
                   <td className="px-4 py-3 text-end">
-                    <Link href={`${basePath}/matches/${m.id}`} className="rounded-lg bg-surface-2 px-3 py-1.5 text-xs font-bold ring-1 ring-border hover:bg-border">
-                      إدارة
-                    </Link>
+                    <div className="flex items-start justify-end gap-2">
+                      <Link href={`${basePath}/matches/${m.id}`} className="rounded-btn bg-surface-2 px-3 py-1.5 text-xs font-bold ring-1 ring-border hover:bg-border">
+                        إدارة
+                      </Link>
+                      <ConfirmDelete
+                        action={deleteMatchQuick}
+                        id={m.id}
+                        label={`${m.home_team.name} × ${m.away_team.name}`}
+                        warning="تُحذف المباراة مع أحداثها وإحصائياتها."
+                        compact
+                      />
+                    </div>
                   </td>
                 </tr>
               );

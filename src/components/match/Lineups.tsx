@@ -65,7 +65,7 @@ export function Lineups({ match }: { match: MatchDetails }) {
   return (
     <div className="space-y-6 py-2">
       {/* الملعب */}
-      <div className="overflow-hidden rounded-xl ring-1 ring-border">
+      <div className="overflow-hidden rounded-card ring-1 ring-border">
         <TeamBar team={match.home_team} lineup={home} side="home" />
         <Pitch home={home} away={away} marks={marks} />
         <TeamBar team={match.away_team} lineup={away} side="away" />
@@ -89,7 +89,7 @@ function TeamBar({ team, lineup, side }: { team: Team; lineup: TeamLineup; side:
       </div>
       <span
         dir="ltr"
-        className="rounded-md px-2 py-0.5 text-xs font-bold text-black"
+        className="rounded-badge px-2 py-0.5 text-xs font-bold text-black"
         style={{ background: side === "home" ? "var(--color-home)" : "var(--color-away)" }}
       >
         {lineup.formation}
@@ -223,7 +223,7 @@ function Bench({
   marks: Map<string, PlayerMarks>;
 }) {
   return (
-    <div className="rounded-xl bg-surface-2/50 p-4 ring-1 ring-border">
+    <div className="rounded-card bg-surface-2/50 p-4 ring-1 ring-border">
       <div className="mb-3 flex items-center gap-2">
         <TeamCrest team={team} size={20} />
         <h3 className="text-sm font-bold">بدلاء {team.name}</h3>
@@ -233,7 +233,7 @@ function Bench({
           const subOn = marks.get(markKey(side, p.name))?.subOn;
           return (
             <li key={p.number} className="flex items-center gap-3">
-              <span className="w-6 text-center text-xs font-bold text-muted tabular-nums">{p.number}</span>
+              <span className="w-6 text-center text-xs font-bold text-muted num">{p.number}</span>
               <span className="flex-1 truncate">{p.name}</span>
               <span className="text-xs text-muted">{POSITION_LABEL[p.position]}</span>
               {subOn && <span className="text-xs font-bold text-brand">↑{subOn}</span>}

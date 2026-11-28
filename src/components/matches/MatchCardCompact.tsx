@@ -27,7 +27,7 @@ function TeamLine({ team, score, live }: { team: Team; score: number | null; liv
     <div className="flex items-center gap-2">
       <TeamCrest team={team} size={18} />
       <span className="flex-1 truncate text-sm">{team.name}</span>
-      {score !== null && <span className={`text-sm font-bold tabular-nums ${live ? "text-live" : ""}`}>{score}</span>}
+      {score !== null && <span className={`text-sm font-bold num ${live ? "text-live" : ""}`}>{score}</span>}
     </div>
   );
 }

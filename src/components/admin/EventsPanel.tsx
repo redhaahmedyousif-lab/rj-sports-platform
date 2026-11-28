@@ -51,7 +51,7 @@ export function EventsPanel({
   const isGoal = type === "goal" || type === "penalty_goal";
 
   return (
-    <section className="space-y-5 rounded-xl border border-border bg-surface p-5">
+    <section className="space-y-5 rounded-card border border-border bg-surface p-5">
       <h2 className="font-extrabold">أحداث المباراة</h2>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="نوع سريع">
@@ -89,7 +89,7 @@ export function EventsPanel({
                 { v: "home", label: homeName },
                 { v: "away", label: awayName },
               ].map((t) => (
-                <label key={t.v} className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-semibold has-checked:border-brand has-checked:bg-brand/10">
+                <label key={t.v} className="flex cursor-pointer items-center justify-center gap-2 rounded-btn border border-border px-3 py-2.5 text-sm font-semibold has-checked:border-brand has-checked:bg-brand/10">
                   <input type="radio" name="team" value={t.v} defaultChecked={t.v === "home"} className="sr-only" />
                   {t.label}
                 </label>
@@ -124,7 +124,7 @@ export function EventsPanel({
         )}
 
         <div className="flex items-center gap-3">
-          <button type="submit" disabled={pending} className="rounded-lg bg-brand px-5 py-2.5 font-bold text-brand-fg disabled:opacity-60">
+          <button type="submit" disabled={pending} className="rounded-btn bg-brand px-5 py-2.5 font-bold text-brand-fg disabled:opacity-60">
             {pending ? "جارٍ الإضافة…" : "إضافة الحدث"}
           </button>
           {state.message && (
@@ -135,7 +135,7 @@ export function EventsPanel({
         </div>
       </form>
 
-      <ol className="divide-y divide-border rounded-lg ring-1 ring-border" aria-label="قائمة الأحداث">
+      <ol className="divide-y divide-border rounded-btn ring-1 ring-border" aria-label="قائمة الأحداث">
         {events.map((e) => (
           <EventRow key={e.id} event={e} teamName={e.team === "home" ? homeName : awayName} />
         ))}
@@ -151,7 +151,7 @@ function EventRow({ event, teamName }: { event: MatchEvent; teamName: string }) 
 
   return (
     <li data-event-type={event.type} className={`flex items-center gap-3 px-4 py-2.5 text-sm ${pending ? "opacity-40" : ""}`}>
-      <span className="w-12 font-bold tabular-nums text-muted">{formatMinute(event)}</span>
+      <span className="w-12 font-bold num text-muted">{formatMinute(event)}</span>
       <span className="flex-1">
         <span className="font-semibold">{EVENT_LABEL[event.type].split(" (")[0]}</span> — {event.player}
         {event.secondary_player && <span className="text-muted"> ({event.type === "substitution" ? "خروج" : "صناعة"}: {event.secondary_player})</span>}

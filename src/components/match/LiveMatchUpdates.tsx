@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { useThrottledRefresh } from "@/lib/hooks/useThrottledRefresh";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/client";
 
@@ -21,17 +21,8 @@ export function LiveMatchUpdates({
   active: boolean;
   kickoffAt: string;
 }) {
-  const router = useRouter();
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // تجميع التحديثات المتتالية في تحديث واحد
-  const refresh = useCallback(() => {
-    if (pending.current) return;
-    pending.current = setTimeout(() => {
-      pending.current = null;
-      router.refresh();
-    }, 500);
-  }, [router]);
+  // تجميع التحديثات المتتالية + حد أدنى بين تحديثين (الهدف يظهر فوراً عبر GoalAlert، والصفحة تلحقه)
+  const refresh = useThrottledRefresh({ debounceMs: 400, minGapMs: 1500 });
 
   // Realtime
   useEffect(() => {
@@ -45,6 +36,12 @@ export function LiveMatchUpdates({
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "match_events", filter: `match_id=eq.${matchId}` },
+        () => refresh(),
+      )
+      // حالة السيرفرات (مستقر/مزدحم/متوقف) — التبديل التلقائي يعتمد عليها
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "stream_servers", filter: `match_id=eq.${matchId}` },
         () => refresh(),
       )
       .subscribe();
@@ -69,13 +66,6 @@ export function LiveMatchUpdates({
     const id = setTimeout(() => refresh(), ms + 2000);
     return () => clearTimeout(id);
   }, [kickoffAt, refresh]);
-
-  useEffect(
-    () => () => {
-      if (pending.current) clearTimeout(pending.current);
-    },
-    [],
-  );
 
   return null;
 }

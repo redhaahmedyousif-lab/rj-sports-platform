@@ -37,7 +37,7 @@ export function StarRatingInput({
         {[1, 2, 3, 4, 5].map((n) => (
           <label
             key={n}
-            className="cursor-pointer rounded-md p-0.5 transition hover:scale-110 has-focus-visible:outline-2 has-focus-visible:outline-brand"
+            className="cursor-pointer rounded-badge p-0.5 transition hover:scale-110 has-focus-visible:outline-2 has-focus-visible:outline-brand"
             onMouseEnter={() => setHover(n)}
           >
             <input

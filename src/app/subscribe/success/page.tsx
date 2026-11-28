@@ -11,7 +11,7 @@ export default async function SubscribeSuccessPage() {
   const isPremium = await isPremiumUser();
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
+    <div className="mx-auto max-w-md rounded-card border border-border bg-surface p-8 text-center">
       <SubscriptionActivation initiallyPremium={isPremium} />
     </div>
   );

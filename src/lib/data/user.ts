@@ -14,12 +14,19 @@ export interface CurrentUser {
   email: string | null;
 }
 
-/** المستخدم الحالي من جلسة Supabase (أو null للزائر). مُخزّن لكل طلب. */
+/**
+ * المستخدم الحالي من جلسة Supabase (أو null للزائر). مُخزّن لكل طلب.
+ * getClaims يتحقق من توقيع الـ JWT محلياً (مفاتيح ES256 غير متماثلة + JWKS مخزّن) —
+ * بدون رحلة شبكة لخادم المصادقة في كل صفحة (كان getUser يضيف ~100-300ms لكل تنقل).
+ * الصلاحيات تبقى محمية: الدور يُقرأ من profiles وسياسات RLS تتحقق من نفس التوكن.
+ */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!isSupabaseConfigured) return null;
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user ? { id: data.user.id, email: data.user.email ?? null } : null;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims || typeof claims.sub !== "string") return null;
+  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
 });
 
 /** ملف المستخدم الحالي */

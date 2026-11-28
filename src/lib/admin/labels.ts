@@ -1,11 +1,12 @@
 import type { MatchEventType, MatchStatus } from "@/types/database";
 
 export const STATUS_LABEL: Record<MatchStatus, { text: string; cls: string }> = {
-  scheduled: { text: "مجدولة", cls: "bg-surface-2 text-muted" },
-  live: { text: "مباشر", cls: "bg-live/15 text-live" },
-  halftime: { text: "استراحة", cls: "bg-live/15 text-live" },
+  scheduled: { text: "مجدولة", cls: "bg-info/15 text-info-text" },
+  live: { text: "مباشر", cls: "bg-live/15 text-live-text" },
+  halftime: { text: "بين الشوطين", cls: "bg-live/15 text-live-text" },
+  penalties: { text: "ركلات الترجيح", cls: "bg-live/15 text-live-text" },
   finished: { text: "انتهت", cls: "bg-surface-2 text-fg" },
-  postponed: { text: "مؤجلة", cls: "bg-gold/15 text-gold" },
+  postponed: { text: "مؤجلة", cls: "bg-surface-2 text-body" },
   cancelled: { text: "ملغاة", cls: "bg-surface-2 text-muted line-through" },
 };
 

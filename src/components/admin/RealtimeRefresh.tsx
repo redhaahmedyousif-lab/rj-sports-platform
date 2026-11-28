@@ -1,41 +1,31 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { useThrottledRefresh } from "@/lib/hooks/useThrottledRefresh";
 import { createClient } from "@/lib/supabase/client";
 
 /**
  * يعيد رسم الصفحة عند أي تغيير في الجداول المحددة (Supabase Realtime)،
  * مع تحديث دوري احتياطي — يُستخدم في صفحات لوحة التحكم.
+ * مُنظَّم: تغييرات المشرف المتتالية (مثل +1 دقيقة عدة مرات) = تحديث واحد كل ثانيتين على الأكثر.
  */
 export function RealtimeRefresh({ tables, fallbackMs = 30_000 }: { tables: string[]; fallbackMs?: number }) {
-  const router = useRouter();
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refresh = useThrottledRefresh({ debounceMs: 400, minGapMs: 2000 });
   const key = tables.join(",");
 
   useEffect(() => {
-    const refresh = () => {
-      if (timer.current) return;
-      timer.current = setTimeout(() => {
-        timer.current = null;
-        router.refresh();
-      }, 400);
-    };
     const supabase = createClient();
     let channel = supabase.channel(`admin:${key}`);
     for (const table of key.split(",")) {
       channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
     }
     channel.subscribe();
-    const poll = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
-    }, fallbackMs);
+    const poll = setInterval(refresh, fallbackMs);
     return () => {
       clearInterval(poll);
-      if (timer.current) clearTimeout(timer.current);
       void supabase.removeChannel(channel);
     };
-  }, [key, fallbackMs, router]);
+  }, [key, fallbackMs, refresh]);
 
   return null;
 }
